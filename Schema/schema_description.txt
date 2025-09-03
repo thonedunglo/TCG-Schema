@@ -1,0 +1,51 @@
+# Schema Variables Description
+
+## Machine
+- name: Tên máy
+- model: Model của máy (nếu có)
+- vendor: Hãng sản xuất (nếu có)
+- components: Danh sách các Component
+- feature_types: Các loại FeatureType mà máy hỗ trợ
+
+## Component
+- name: Tên thành phần (ví dụ: Clamping Unit, Injection Unit)
+- type: Loại thành phần (mechanical, inspection, control,...)
+- sensors: Danh sách các Sensor gắn với Component
+
+## Sensor
+- name: Tên cảm biến
+- modality: Loại tín hiệu đo (temperature, pressure, position, leak_rate,...)
+- range: Dải đo
+- mountedOn: Component mà Sensor gắn vào
+
+## FeatureType
+- name: Loại đặc tính vật lý (Temperature, Pressure, Leak Rate,...)
+- unit: Đơn vị đo
+
+## Procedure
+- name: Tên quy trình (ví dụ: Injection Molding Cycle)
+- description: Mô tả quy trình (nếu có)
+- steps: Danh sách Step
+
+## Step
+- name: Tên bước
+- description: Mô tả
+- inputs: Các FeatureType cần đầu vào (tuỳ chọn)
+- outputs: Các FeatureType sinh ra
+
+## Rule
+- name: Tên luật
+- scope: Phạm vi áp dụng (machine/component/step)
+- logic: Danh sách điều kiện (các object với: of_component, feature_type, op, value, unit)
+- on_true: Hành động khi điều kiện đúng (emit_event,...)
+
+## Event
+- description: Mô tả sự kiện
+- of_step: Step mà event gắn với (tuỳ chọn)
+- severity: Mức độ (info, warning, minor, major, critical)
+- category: conditional/unconditional
+- rule_ref: Tham chiếu rule nào (nếu conditional)
+- trigger: Kiểu kích hoạt (system, manual, external, time) (tuỳ chọn)
+- sources: Danh sách nguồn, mỗi nguồn gồm {component, feature_type}
+- targets: Danh sách đích, mỗi đích gồm {component, feature_type}
+- affect_type: none | notify_only | control_action | state_change | setpoint_change | safety_interlock

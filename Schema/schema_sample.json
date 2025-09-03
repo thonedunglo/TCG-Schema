@@ -1,0 +1,166 @@
+{
+  "machines": [
+    {
+      "name": "Injection Molding Machine",
+      "components": [
+        {
+          "name": "Clamping Unit",
+          "type": "mechanical",
+          "sensors": [
+            {
+              "name": "Clamp Pressure Sensor",
+              "modality": "pressure",
+              "range": "0-300 bar",
+              "mountedOn": "Clamping Unit"
+            }
+          ]
+        },
+        {
+          "name": "Injection Unit",
+          "type": "mechanical",
+          "sensors": [
+            {
+              "name": "Nozzle Temp Sensor",
+              "modality": "temperature",
+              "range": "0-400 °C",
+              "mountedOn": "Injection Unit"
+            }
+          ]
+        },
+        {
+          "name": "QC Station",
+          "type": "inspection",
+          "sensors": [
+            {
+              "name": "Leak Rate Sensor",
+              "modality": "leak_rate",
+              "range": "0-10 sccm",
+              "mountedOn": "QC Station"
+            }
+          ]
+        }
+      ],
+      "feature_types": [
+        {
+          "name": "Temperature",
+          "unit": "degC"
+        },
+        {
+          "name": "Pressure",
+          "unit": "bar"
+        },
+        {
+          "name": "Position",
+          "unit": "mm"
+        },
+        {
+          "name": "Clamp Force",
+          "unit": "kN"
+        },
+        {
+          "name": "Leak Rate",
+          "unit": "sccm"
+        }
+      ]
+    }
+  ],
+  "procedures": [
+    {
+      "name": "Injection Molding Cycle",
+      "steps": [
+        {
+          "name": "Close Mold",
+          "description": "Close the mold",
+          "outputs": [
+            "Clamp Force"
+          ]
+        },
+        {
+          "name": "Injection",
+          "description": "Inject molten plastic",
+          "inputs": [
+            "Temperature"
+          ],
+          "outputs": [
+            "Pressure"
+          ]
+        },
+        {
+          "name": "Cooling",
+          "description": "Cooling phase",
+          "outputs": [
+            "Temperature"
+          ]
+        },
+        {
+          "name": "Open Mold",
+          "description": "Open the mold",
+          "outputs": []
+        },
+        {
+          "name": "Inspection",
+          "description": "Quality control inspection",
+          "outputs": [
+            "Leak Rate"
+          ]
+        }
+      ]
+    }
+  ],
+  "rules": [
+    {
+      "name": "Overheat Rule",
+      "scope": "component",
+      "logic": [
+        {
+          "of_component": "Injection Unit",
+          "feature_type": "Temperature",
+          "op": ">",
+          "value": 250,
+          "unit": "degC"
+        }
+      ],
+      "on_true": {
+        "emit_event": "Alarm: Overheat"
+      }
+    },
+    {
+      "name": "Leak Test Fail",
+      "scope": "component",
+      "logic": [
+        {
+          "of_component": "QC Station",
+          "feature_type": "Leak Rate",
+          "op": ">",
+          "value": 2.0,
+          "unit": "sccm"
+        }
+      ],
+      "on_true": {
+        "emit_event": "Sản phẩm đúc ra bị rò khí"
+      }
+    }
+  ],
+  "events": [
+    {
+      "description": "Sản phẩm đúc ra bị rò khí",
+      "of_step": "Inspection",
+      "severity": "major",
+      "category": "conditional",
+      "rule_ref": "Leak Test Fail",
+      "sources": [
+        {
+          "component": "QC Station",
+          "feature_type": "Leak Rate"
+        }
+      ],
+      "targets": [
+        {
+          "component": "Molded Part",
+          "feature_type": "Leak Rate"
+        }
+      ],
+      "affect_type": "notify_only"
+    }
+  ]
+}
